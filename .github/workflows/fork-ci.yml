@@ -1,0 +1,32 @@
+name: Personal catalog
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.repository == 'zllsyyds/dsh-go-market'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - name: Check archived manifests
+        run: sha256sum -c archive/2026-12-27/SHA256SUMS
+      - name: Validate the Telegram entry
+        run: node scripts/check.mjs plugins/dsh-go-telegram.json
+      - name: Build the entire catalog and check its Telegram entry
+        run: |
+          npm run build
+          node scripts/verify-personal.mjs
+          (cd dist && sha256sum index.json dsh-go.json audit.json > SHA256SUMS && sha256sum -c SHA256SUMS)

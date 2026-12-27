@@ -14,6 +14,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   catalog:
+    if: github.repository != 'zllsyyds/dsh-go-market' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read

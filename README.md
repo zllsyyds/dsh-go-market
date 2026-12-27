@@ -1,6 +1,25 @@
-# DSH Go 官方插件市场（dsh-go-market）
+# DSH Go 插件市场 · 个人维护分支
 
-本仓库是 [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) 官方插件市场目录（`ccch1mneyyy/dsh-go-market`），只维护**锁定精确版本**的插件清单与可复现的静态检查结果，不托管或执行插件代码。
+[![CI](https://github.com/zllsyyds/dsh-go-market/actions/workflows/fork-ci.yml/badge.svg?branch=main)](https://github.com/zllsyyds/dsh-go-market/actions/workflows/fork-ci.yml) [![License](https://img.shields.io/github/license/zllsyyds/dsh-go-market)](https://github.com/zllsyyds/dsh-go-market/blob/main/LICENSE)
+
+本分支用于验证 [Telegram 多账号](plugins/dsh-go-telegram.json) 的上架和更新，保留[失效条目的原始清单及校验值](archive/2026-12-27/)。这里的修改不会直接改变官方市场。查看 [Telegram 上架进度](https://github.com/ccch1mneyyy/dsh-go-market/pull/965) 和 [失效条目修复进度](https://github.com/ccch1mneyyy/dsh-go-market/pull/966)。
+
+个人分支的 CI 会核对备份、预检 Telegram 插件并构建整个市场索引。上架审核、批量升级和 Pages 发布保留手动运行入口，以免向个人分支批量提交其他插件的版本更新。下文为上游市场说明。
+
+本地检查时使用 Node.js 24，在仓库根目录运行以下命令。
+
+```sh
+npm ci --ignore-scripts
+npm test
+sha256sum -c archive/2026-12-27/SHA256SUMS
+node scripts/check.mjs plugins/dsh-go-telegram.json
+npm run build
+node scripts/verify-personal.mjs
+```
+
+## 官方市场
+
+上游仓库是 [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) 官方插件市场目录（`ccch1mneyyy/dsh-go-market`），只维护**锁定精确版本**的插件清单与可复现的静态检查结果，不托管或执行插件代码。
 
 发布产物由 GitHub Pages（`https://ccch1mneyyy.github.io/dsh-go-market/`）构建，并由 Worker 同步至：
 
