@@ -116,75 +116,62 @@ export function verifyIntegrity(bytes, integrity) {
   if (typeof integrity !== 'string' || !/^sha512-[A-Za-z0-9+/]{86}==$/.test(integrity)) return false;
   return 'sha512-' + createHash('sha512').update(bytes).digest('base64') === integrity;
 }
-export function unpack(bytes) {
-  return new Promise((resolve, reject) => {
-    const files = new Map();
-    const paths = new Set();
-    let total = 0;
-    let count = 0;
-    let stopped = false;
-    const fail = (e) => {
-      if (!stopped) {
-        stopped = true;
-        reject(e);
-        parser.abort(e);
-      }
-    };
-    const parser = new Parser({
-      strict: true,
-      maxMetaEntrySize: 1024 * 1024,
-      onReadEntry: (entry) => {
-        const path = entry.path;
-        // Match the eventual extraction target. Directory suffixes share an unsuffixed target;
-        // Empty segments and Windows filename rules can alias another name after extraction.
-        const target = entry.type === 'Directory' && path.endsWith('/') ? path.slice(0, -1) : path;
-        const targetKey = target.toLowerCase();
-        if (
-          ++count > 20000 ||
-          !(target.startsWith('package/') || (entry.type === 'Directory' && target === 'package')) ||
-          path.includes('\\') ||
-          target.split('/').some((s) => s === '' || s === '..' || s === '.' || /[. ]$/.test(s) || s.includes(':')) ||
-          paths.has(targetKey)
-        ) {
-          entry.resume();
-          return fail(new Error('unsafe-tarball'));
-        }
-        paths.add(targetKey);
-        if (entry.type === 'Directory') {
-          entry.resume();
-          return;
-        }
-        if (entry.type !== 'File' && entry.type !== 'OldFile') {
-          entry.resume();
-          return fail(new Error('unsafe-tarball-link'));
-        }
-        total += entry.size;
-        if (total > MAX_BYTES) {
-          entry.resume();
-          return fail(new Error('package-too-large'));
-        }
-        const chunks = [];
-        let actual = 0;
-        entry.on('data', (chunk) => {
-          actual += chunk.length;
-          if (actual > entry.size) return fail(new Error('unsafe-tarball'));
-          chunks.push(chunk);
-        });
-        entry.on('end', () => files.set(path.slice(8), Buffer.concat(chunks)));
-      },
-    });
-    parser.on('error', reject);
-    parser.on('end', () => {
-      if (!stopped) resolve({ files, size: total });
-    });
+export async function unpack(bytes) {
+  const files = new Map();
+  const paths = new Set();
+  let total = 0;
+  let count = 0;
+  // Only decompress once. The parser consumes raw tar data and never writes to disk.
+  const parser = new Parser({ strict: true, maxMetaEntrySize: 1024 * 1024 });
+  try {
+    parser.push(gunzipSync(bytes, { maxOutputLength: MAX_BYTES + 16 * 1024 * 1024 }));
+    parser.end();
+  } catch (e) {
+    throw new Error(e.code === 'ERR_BUFFER_TOO_LARGE' ? 'package-too-large' : 'invalid-tarball');
+  }
+  let file;
+  for (;;) {
+    let event;
     try {
-      // Bound decompression before parsing; compressed bombs never expand without limit.
-      const tar = gunzipSync(bytes, { maxOutputLength: MAX_BYTES + 16 * 1024 * 1024 });
-      parser.end(tar);
-    } catch (e) {
-      fail(new Error(e.code === 'ERR_BUFFER_TOO_LARGE' ? 'package-too-large' : 'invalid-tarball'));
+      event = parser.next();
+    } catch {
+      throw new Error('invalid-tarball');
     }
-  });
+    if (!event) break;
+    if (event.type === 'entry') {
+      const { entry } = event;
+      const path = entry.path;
+      // Match the eventual extraction target. Directory suffixes share an unsuffixed target;
+      // Empty segments and Windows filename rules can alias another name after extraction.
+      const target = entry.type === 'Directory' && path.endsWith('/') ? path.slice(0, -1) : path;
+      const targetKey = target.toLowerCase();
+      if (
+        ++count > 20000 ||
+        !(target.startsWith('package/') || (entry.type === 'Directory' && target === 'package')) ||
+        path.includes('\\') ||
+        target.split('/').some((s) => s === '' || s === '..' || s === '.' || /[. ]$/.test(s) || s.includes(':')) ||
+        paths.has(targetKey)
+      ) {
+        throw new Error('unsafe-tarball');
+      }
+      paths.add(targetKey);
+      if (entry.type === 'Directory') continue;
+      if (entry.type !== 'File' && entry.type !== 'OldFile') throw new Error('unsafe-tarball-link');
+      if (!Number.isSafeInteger(entry.size) || entry.size < 0) throw new Error('invalid-tarball');
+      total += entry.size;
+      if (total > MAX_BYTES) throw new Error('package-too-large');
+      file = { name: path.slice(8), size: entry.size, actual: 0, chunks: [] };
+    } else if (event.type === 'body') {
+      if (!file || (file.actual += event.data.length) > file.size) throw new Error('unsafe-tarball');
+      file.chunks.push(event.data);
+    } else if (event.type === 'entryEnd' && file) {
+      if (file.actual !== file.size) throw new Error('invalid-tarball');
+      files.set(file.name, Buffer.concat(file.chunks));
+      file = undefined;
+    }
+  }
+  if (file) throw new Error('invalid-tarball');
+  return { files, size: total };
 }
 export function scan(files, pkg) {
   const evidence = {};

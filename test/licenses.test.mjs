@@ -14,6 +14,8 @@ const notice = read('THIRD_PARTY_NOTICES.md').toString()
 const sha = path => createHash('sha256').update(read(path)).digest('hex')
 
 test('Personal branch retains upstream terms and identifies its changes', () => {
+  assert.equal(json('package.json').license, 'AGPL-3.0-only')
+  assert.equal(json('package-lock.json').packages[''].license, 'AGPL-3.0-only')
   assert.equal(sha('LICENSE'), '0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0')
   for (const term of ['2026-12-27', 'AGPL-3.0-only', 'THIRD_PARTY_NOTICES.md'])
     assert.ok(read('README.md').includes(term), term)

@@ -16,11 +16,13 @@ Copyright (c) 2026 zllsyyds 仅适用于本分支独立创作的部分。[本分
 
 ## 构建环境
 
+个人分支按 tar 8 的读取接口调整了 scripts/core.mjs 和离线测试，继续在内存中检查 npm 包。市场自身的许可也写入了 package.json 和锁文件。
+
 以下依赖由 npm 单独安装，不并入插件代码。精确版本、来源、摘要和间接依赖见 [package-lock.json](package-lock.json)。
 
 - [@deepseek-ai/dsh-plugin-market-index@0.2.1-rc.2](https://www.npmjs.com/package/@deepseek-ai/dsh-plugin-market-index/v/0.2.1-rc.2) · MIT
 - [ajv@8.20.0](https://www.npmjs.com/package/ajv/v/8.20.0) · MIT
-- [semver@7.8.5](https://www.npmjs.com/package/semver/v/7.8.5) · ISC
+- [semver@7.8.6](https://www.npmjs.com/package/semver/v/7.8.6) · ISC
 - [spdx-expression-parse@4.0.0](https://www.npmjs.com/package/spdx-expression-parse/v/4.0.0) · MIT
 - [spdx-license-list@6.12.0](https://www.npmjs.com/package/spdx-license-list/v/6.12.0) · CC0-1.0
-- [tar@7.5.22](https://www.npmjs.com/package/tar/v/7.5.22) · BlueOak-1.0.0
+- [tar@8.2.2](https://www.npmjs.com/package/tar/v/8.2.2) · BlueOak-1.0.0

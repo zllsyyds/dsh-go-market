@@ -561,3 +561,13 @@ test('archive targets cannot collide by case while distinct mixed-case names rem
   );
   assert.deepEqual([...result.files.keys()], ['package.json', 'README.md', 'lib/Widget.js']);
 });
+
+test('tar 8 keeps empty and binary entries distinct and rejects incomplete archives', async () => {
+  const input = archiveEntries([['package/empty', 'File', ''], ['package/blob', 'File', Buffer.from([0, 255, 1])]]);
+  const { files, size } = await unpack(input);
+  assert.equal(size, 3);
+  assert.equal(files.get('empty').length, 0);
+  assert.deepEqual(files.get('blob'), Buffer.from([0, 255, 1]));
+  const { gunzipSync } = await import('node:zlib');
+  await assert.rejects(unpack(gzipSync(gunzipSync(input).subarray(0, 1025))), /invalid-tarball/);
+});
