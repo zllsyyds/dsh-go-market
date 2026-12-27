@@ -17,7 +17,7 @@ concurrency:
 jobs:
   catalog:
     if: github.repository != 'zllsyyds/dsh-go-market' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       pull-requests: read
@@ -27,7 +27,7 @@ jobs:
       head: ${{ steps.resolve.outputs.head }}
       pr: ${{ steps.resolve.outputs.pr }}
     steps:
-      - uses: actions/github-script@v7
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         id: resolve
         with:
           script: |
@@ -39,18 +39,23 @@ jobs:
             if(pr.base.ref!=='main'||pr.base.repo.full_name!==context.repo.owner+'/'+context.repo.repo) throw new Error('Expected an open PR to main');
             core.setOutput('pr',String(n));core.setOutput('head',pr.head.sha);core.setOutput('base',pr.base.sha);
       # Only trusted base scripts/dependencies run with a token. Never checkout PR code.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.resolve.outputs.head != ''
         with:
           ref: ${{ steps.resolve.outputs.base }}
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.resolve.outputs.head != ''
         with:
-          node-version: 24
+          node-version: '24.24.0'
           cache: npm
       - run: npm ci --ignore-scripts
+        if: steps.resolve.outputs.head != ''
       - run: npm test
-      - uses: actions/github-script@v7
+        if: steps.resolve.outputs.head != ''
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         id: entry
+        if: steps.resolve.outputs.head != ''
         env:
           PR_NUMBER: ${{ steps.resolve.outputs.pr }}
           CHECKED_HEAD: ${{ steps.resolve.outputs.head }}
@@ -73,7 +78,8 @@ jobs:
             await fs.writeFile(entry.path, entry.bytes);
             core.setOutput('eligible', 'true');
       - run: npm run build
-      - uses: actions/github-script@v7
+        if: steps.resolve.outputs.head != ''
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         if: always() && steps.resolve.outputs.head != ''
         env:
           RESULT: ${{ job.status }}
@@ -84,13 +90,13 @@ jobs:
   auto-merge:
     needs: catalog
     if: needs.catalog.outputs.eligible == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
       pull-requests: write
       actions: write
     steps:
-      - uses: actions/github-script@v7
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           CHECKED_HEAD: ${{ needs.catalog.outputs.head }}
           PR_NUMBER: ${{ needs.catalog.outputs.pr }}

@@ -27,7 +27,7 @@ test('Personal branch retains upstream terms and identifies its changes', () => 
       const header = read(dir + '/' + file).toString().split('\n').slice(0, 3)
       const prefix = /\.ya?ml$/.test(file) ? '# ' : '// '
       assert.ok(header.includes(prefix + 'SPDX-License-Identifier: AGPL-3.0-only'), file)
-      const own = ['verify-personal.mjs', 'licenses.test.mjs', 'workflows/fork-ci.yml'].includes(file)
+      const own = ['verify-personal.mjs', 'licenses.test.mjs', 'workflow-pins.test.mjs', 'workflows/fork-ci.yml'].includes(file)
       assert.ok(header.includes(prefix + (own ? 'SPDX-FileCopyrightText: 2026 zllsyyds' :
         'Modified by zllsyyds on 2026-12-27. See THIRD_PARTY_NOTICES.md.')), file)
     }
