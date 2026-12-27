@@ -1,3 +1,5 @@
+// Modified by zllsyyds on 2026-12-27. See THIRD_PARTY_NOTICES.md.
+// SPDX-License-Identifier: AGPL-3.0-only
 // Static screening only. No package module or lifecycle script is executed.
 import { createHash } from 'node:crypto';
 

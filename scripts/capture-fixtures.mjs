@@ -1,3 +1,5 @@
+// Modified by zllsyyds on 2026-12-27. See THIRD_PARTY_NOTICES.md.
+// SPDX-License-Identifier: AGPL-3.0-only
 // Maintainer-only refresh: read public npm bytes, never run downloaded code.
 import { writeFile, mkdir } from 'node:fs/promises';
 import { metadata, request, boundedBody, verifyIntegrity, REGISTRY } from './core.mjs';

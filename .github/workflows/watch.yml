@@ -1,3 +1,5 @@
+# Modified by zllsyyds on 2026-12-27. See THIRD_PARTY_NOTICES.md.
+# SPDX-License-Identifier: AGPL-3.0-only
 name: Watch npm upgrades
 on:
   schedule:

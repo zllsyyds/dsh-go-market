@@ -1,3 +1,5 @@
+// Modified by zllsyyds on 2026-12-27. See THIRD_PARTY_NOTICES.md.
+// SPDX-License-Identifier: AGPL-3.0-only
 import { readFile, readdir, mkdir, writeFile, stat } from 'node:fs/promises';
 import { resolve, basename } from 'node:path';
 import { pathToFileURL } from 'node:url';

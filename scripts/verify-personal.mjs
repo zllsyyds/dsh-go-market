@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 zllsyyds
+// SPDX-License-Identifier: AGPL-3.0-only
 // Validate the generated catalog without checking out or executing plugin code.
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'

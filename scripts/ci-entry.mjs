@@ -1,3 +1,5 @@
+// Modified by zllsyyds on 2026-12-27. See THIRD_PARTY_NOTICES.md.
+// SPDX-License-Identifier: AGPL-3.0-only
 /** Read the one allowed submission from immutable Git objects, without checking out PR code. */
 const ENTRY_PATH = /^plugins\/(?:@[a-z0-9][a-z0-9._~-]*__)?[a-z0-9][a-z0-9._~-]*\.json$/;
 const SHA = /^[0-9a-f]{40}$/;

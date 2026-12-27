@@ -1,5 +1,7 @@
 # DSH Go 插件市场 · 个人维护分支
 
+> **个人分支修改说明 · 2026-12-27**　zllsyyds 对上游清单、归档、文档和 CI 作了调整，并补充许可检查。市场程序沿用 [GNU AGPL v3](LICENSE)（AGPL-3.0-only）。[版权、修改记录与第三方来源](THIRD_PARTY_NOTICES.md) · [获取本分支源码](https://github.com/zllsyyds/dsh-go-market)
+
 [![CI](https://github.com/zllsyyds/dsh-go-market/actions/workflows/fork-ci.yml/badge.svg?branch=main)](https://github.com/zllsyyds/dsh-go-market/actions/workflows/fork-ci.yml) [![License](https://img.shields.io/github/license/zllsyyds/dsh-go-market)](https://github.com/zllsyyds/dsh-go-market/blob/main/LICENSE)
 
 本分支用于验证 [Telegram 多账号](plugins/dsh-go-telegram.json) 的上架和更新，保留[失效条目的原始清单及校验值](archive/2026-12-27/)。这里的修改不会直接改变官方市场。查看 [Telegram 上架进度](https://github.com/ccch1mneyyy/dsh-go-market/pull/965) 和 [失效条目修复进度](https://github.com/ccch1mneyyy/dsh-go-market/pull/966)。
